@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Study Progress Tracker</title>
+
+<style>
+body{
+    font-family: Arial;
+    background: #e3f2fd;
+}
+.container{
+    width: 800px;
+    margin: auto;
+    background: white;
+    padding: 20px;
+    margin-top: 30px;
+    border-radius: 10px;
+}
+h1,h2{text-align:center;}
+input,select,button{
+    padding:10px;
+    margin:5px;
+}
+button{
+    background:green;
+    color:white;
+    border:none;
+}
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+}
+th,td{
+    border:1px solid black;
+    padding:8px;
+    text-align:center;
+}
+canvas{
+    border:1px solid black;
+    margin-top:20px;
+}
+.hidden{display:none;}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>📘 Study Progress Tracker</h1>
+
+<!-- LOGIN -->
+<div id="loginBox">
+<h2>Login</h2>
+<input id="user" placeholder="Username">
+<input type="password" id="pass" placeholder="Password"><br>
+<button onclick="login()">Login</button>
+</div>
+
+<!-- APP -->
+<div id="appBox" class="hidden">
+
+<h2>Add Study Details</h2>
+
+<input id="subject" placeholder="Subject">
+<select id="level">
+<option value="1">Poor</option>
+<option value="2">Good</option>
+<option value="3">Excellent</option>
+</select>
+<button onclick="addData()">Add</button>
+
+<table>
+<tr>
+<th>Day</th>
+<th>Subject</th>
+<th>Level</th>
+</tr>
+<tbody id="table"></tbody>
+</table>
+
+<h3>Average Level: <span id="avg">0</span></h3>
+
+<h2>📊 Bar Chart</h2>
+<canvas id="chart" width="500" height="300"></canvas>
+
+</div>
+
+</div>
+
+<script>
+let savedUser="admin";
+let savedPass="1234";
+let levels=[];
+
+function login(){
+    if(user.value===savedUser && pass.value===savedPass){
+        loginBox.classList.add("hidden");
+        appBox.classList.remove("hidden");
+    }else{
+        alert("Wrong Login");
+    }
+}
+
+function addData(){
+    let sub=subject.value;
+    let lvl=parseInt(level.value);
+
+    if(sub===""){ alert("Enter subject"); return; }
+
+    levels.push(lvl);
+
+    let row=table.insertRow();
+    row.insertCell(0).innerHTML=levels.length;
+    row.insertCell(1).innerHTML=sub;
+    row.insertCell(2).innerHTML=
+        lvl==1?"Poor":lvl==2?"Good":"Excellent";
+
+    drawChart();
+    calcAvg();
+
+    subject.value="";
+}
+
+function calcAvg(){
+    let sum=0;
+    for(let i=0;i<levels.length;i++){
+        sum+=levels[i];
+    }
+    avg.innerHTML=(sum/levels.length).toFixed(2);
+}
+
+function drawChart(){
+    let c=document.getElementById("chart");
+    let ctx=c.getContext("2d");
+    ctx.clearRect(0,0,c.width,c.height);
+
+    for(let i=0;i<levels.length;i++){
+        let h=levels[i]*60;
+        ctx.fillStyle="blue";
+        ctx.fillRect(50+i*60,250-h,40,h);
+        ctx.fillStyle="black";
+        ctx.fillText("Day"+(i+1),50+i*60,270);
+    }
+}
+</script>
+
+</body>
+</html>
